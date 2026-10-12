@@ -1,0 +1,100 @@
+import os
+import re
+
+image_pattern = re.compile(r'!\[\[[^\]]*\]\]')
+
+def strip_images(text):
+    return image_pattern.sub('', text)
+
+
+def md_split(md_text:str, max_len:int=500):
+    lines = md_text.splitlines()
+    header_pattern = re.compile(r'^(#{1,6})\s+(.*)$') # 第二个捕获组中用 . 一直捕获到结尾，如果用 \w 遇到空格会失败
+    current_headers = {}
+    current_content = []
+    blocks = []
+    switch = False
+
+    def flush(): # 合并 current_content 
+
+        if not current_content:
+            return
+        
+        else:
+            content = "\n".join(current_content).strip()
+            if content: # 排除只有标题没有内容的情况
+                blocks.append({
+                    "content": content,
+                    "header": " > ".join(current_headers.values()),
+                })
+            current_content.clear()
+
+    for line in lines:
+        
+        line = strip_images(line)
+
+        if line.startswith('```'):
+            switch = not switch
+
+        if not switch:
+            m = header_pattern.match(line) # 匹配到返回捕获的结果，未匹配到返回 None
+            
+            if m:
+                flush() # 遇到标题就合并之前的内容
+                header_level = len(m.group(1))
+                title = m.group(2).strip()
+                for k in list(current_headers.keys()): # 对字典操作的方法（注意字典不能边遍历边修改）
+                    if k >= header_level:
+                        del current_headers[k]
+                current_headers[header_level] = title
+            else:
+                current_content.append(line)
+
+        else:
+            current_content.append(line)
+
+    flush() # 最后一段内容
+
+    final_blocks = []
+
+    for block in blocks:
+        header = block['header']
+        content:str = block['content']
+        final_content = ''
+        if len(content) <= max_len:
+            final_blocks.append(block)
+        else:
+            block_lines = content.splitlines()
+            for block_line in block_lines:
+                if len(final_content) + len(block_line) <= max_len:
+                    final_content += block_line + '\n'
+                else:
+                    if final_content:
+                        final_blocks.append({
+                            'content': final_content,
+                            'header': header,
+                        })
+                    final_content = block_line
+            
+            if final_content:
+                final_blocks.append({
+                    'content': final_content,
+                    'header': header,
+                })
+
+    return final_blocks
+
+
+if __name__ == '__main__': 
+    from vault_path import find_md_path
+    dir_path = os.path.join('.', 'data')
+    paths = find_md_path(dir_path)
+    for path in paths:
+        print(path)
+        with open(path, 'r', encoding='utf-8') as f:
+            md_text = f.read()
+            blocks = md_split(md_text)
+            content = []
+            for block in blocks:
+                content.append(block)
+            print(content[:10])

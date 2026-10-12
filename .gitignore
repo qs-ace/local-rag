@@ -3,3 +3,9 @@
 .env
 
 .vscode
+
+data/
+
+learn.py
+
+__pycache__/
