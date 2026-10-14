@@ -9,3 +9,5 @@ data/
 learn.py
 
 __pycache__/
+
+db/

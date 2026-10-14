@@ -1,4 +1,3 @@
-import os
 import re
 
 image_pattern = re.compile(r'!\[\[[^\]]*\]\]')
@@ -31,9 +30,7 @@ def md_split(md_text:str, max_len:int=500):
 
     for line in lines:
         
-        line = strip_images(line)
-
-        if line.startswith('```'):
+        if line.strip().startswith('```'): # strip() 是创建一个新的字符串，而不是修改原本的
             switch = not switch
 
         if not switch:
@@ -48,7 +45,7 @@ def md_split(md_text:str, max_len:int=500):
                         del current_headers[k]
                 current_headers[header_level] = title
             else:
-                current_content.append(line)
+                current_content.append(strip_images(line))
 
         else:
             current_content.append(line)
@@ -86,15 +83,17 @@ def md_split(md_text:str, max_len:int=500):
 
 
 if __name__ == '__main__': 
-    from vault_path import find_md_path
-    dir_path = os.path.join('.', 'data')
-    paths = find_md_path(dir_path)
-    for path in paths:
+    from os import path as osp
+    from vault_path import find_md_rel_path
+
+    root_path = osp.join('.', 'data')
+    rel_paths = find_md_rel_path(root_path)
+
+    for rel_path in rel_paths:
+        print(rel_path)
+        path = osp.join(root_path, rel_path)
         print(path)
         with open(path, 'r', encoding='utf-8') as f:
             md_text = f.read()
             blocks = md_split(md_text)
-            content = []
-            for block in blocks:
-                content.append(block)
-            print(content[:10])
+            print(blocks[:10])
