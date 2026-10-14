@@ -1,4 +1,5 @@
 import chromadb
+from chromadb import Collection
 from llm import embed
 client = chromadb.PersistentClient("./db")
 
@@ -27,7 +28,7 @@ def block_store(collection, blocks, source):
         metadatas=metadatas,
     )
 
-def md_query(collection, md_text):
+def md_query(collection: Collection, md_text):
     recall = collection.query(query_embeddings=embed(md_text)) # query 返回的结果和 add 时增加的格式相同
     result = []
     for ids, documents, metadatas, distances in zip(recall["ids"], recall["documents"], recall["metadatas"], recall["distances"]):
@@ -40,6 +41,8 @@ def md_query(collection, md_text):
             })
     return result
             
+def delete(collection: Collection, rel_path):
+    collection.delete(where={"source": rel_path})
 
 if __name__ == "__main__":
     from vault_path import find_md_rel_path
