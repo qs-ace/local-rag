@@ -1,4 +1,5 @@
 import re
+import config
 
 image_pattern = re.compile(r'!\[\[[^\]]*\]\]')
 
@@ -6,7 +7,7 @@ def strip_images(text):
     return image_pattern.sub('', text)
 
 
-def md_split(md_text:str, max_len:int=500):
+def md_split(md_text:str, max_len:int=config.CHUNK_SIZE):
     lines = md_text.splitlines()
     header_pattern = re.compile(r'^(#{1,6})\s+(.*)$') # 第二个捕获组中用 . 一直捕获到结尾，如果用 \w 遇到空格会失败
     current_headers = {}
@@ -86,7 +87,7 @@ if __name__ == '__main__':
     from os import path as osp
     from vault_path import find_md_rel_path
 
-    root_path = osp.join('.', 'data')
+    root_path = config.TEST_DATA_ROOT
     rel_paths = find_md_rel_path(root_path)
 
     for rel_path in rel_paths:

@@ -1,10 +1,13 @@
 import chromadb
 from llm import embed
-client = chromadb.PersistentClient("./db")
+import config
+
+client = chromadb.PersistentClient(config.DB_DIR)
 
 class VectorDatabase:
     
     def __init__(self, name):
+        self.name = name
         self.collection = client.get_or_create_collection(
             name=name,
             embedding_function=None,
@@ -16,6 +19,9 @@ class VectorDatabase:
         )
 
     def store(self, blocks, source):
+        if not blocks:
+            return
+        
         contents   = [b['content'] for b in blocks]
         ids        = [f"{source}#{i}" for i in range(len(blocks))]
         metadatas  = [{"header": b['header'], "source": source} for b in blocks]
@@ -33,7 +39,7 @@ class VectorDatabase:
         result = []
         for ids, documents, metadatas, distances in zip(recall["ids"], recall["documents"], recall["metadatas"], recall["distances"]):
             for id, document, metadata,distance in zip(ids, documents, metadatas, distances):
-                print(id, document, metadata, distance)
+                print(f"{id}\n{document}\n{metadata}\n{distance}")
                 result.append({
                     "content": document,
                     "header": metadata['header'],
@@ -49,9 +55,9 @@ if __name__ == "__main__":
     from chunker import md_split
     from os.path import join
 
-    root_path = join('.', 'data')
+    root_path = config.TEST_DATA_ROOT
     rel_paths = find_md_rel_path(root_path)
-    vd = VectorDatabase("md_bge_m3_test")
+    vd = VectorDatabase(config.TEST_COLLECTION)
 
     for rel_path in rel_paths:
         print(rel_path)

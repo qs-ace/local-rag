@@ -3,21 +3,17 @@ import json
 from os import path as osp
 import hashlib
 from chunker import md_split
-from vault_path import find_md_rel_path, get_root_path
+from vault_path import find_md_rel_path
+import config
 
-STATE_FILE = "./db/index.json"
-COLLECTION_NAME = "md_bge_m3"
-
-vd = VectorDatabase(COLLECTION_NAME)
-
-def load_state():
-    if osp.exists(STATE_FILE):
-        with open(STATE_FILE, "r", encoding="utf-8") as f:
+def load_state(state_path):
+    if osp.exists(state_path) and osp.getsize(state_path) != 0:
+        with open(state_path, "r", encoding="utf-8") as f:
             return json.load(f)
     return {}
 
-def save_state(state: dict):
-    with open(STATE_FILE, "w", encoding="utf-8") as f:
+def save_state(state_path, state: dict):
+    with open(state_path, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 def file_hash(path):
@@ -25,12 +21,15 @@ def file_hash(path):
         digest = hashlib.file_digest(f, "md5")
     return digest.hexdigest()
 
-def sync_documents(root):
-    state = load_state()
+def sync_documents(root_path, vd):
+    
+    state_path = config.state_path(vd.name)
+
+    state = load_state(state_path)
     current_files = set()
 
-    for rel_path in find_md_rel_path(root):
-        md_path = osp.join(root, rel_path)
+    for rel_path in find_md_rel_path(root_path):
+        md_path = osp.join(root_path, rel_path)
         key = rel_path
 
         old_hash = state.get(key)
@@ -50,17 +49,15 @@ def sync_documents(root):
         vd.delete(key)
         del state[key]
         
-    save_state(state)
+    save_state(state_path, state)
 
 
 
 
 if __name__ == "__main__":
-    ROOT_PATH = get_root_path()
-    COLLECTION_NAME = "md_bge_m3_text"
-
-    vd = VectorDatabase(COLLECTION_NAME)
-
+    root_path = config.TEST_DATA_ROOT
+    vd = VectorDatabase(config.TEST_COLLECTION)
+    sync_documents(root_path, vd)
 
 
 

@@ -1,9 +1,10 @@
 import ollama
+import config
 
 def embed(texts):
 
     response = ollama.embed(
-        model='bge-m3:latest',  
+        model=config.EMBED_MODEL,  
         input=texts
     )
 
@@ -12,7 +13,7 @@ def embed(texts):
 def chat_stream(prompt):
 
     stream = ollama.chat(
-        model='qwen3.5:9b', 
+        model=config.CHAT_MODEL, 
         messages=[{'role':'user', 'content':prompt}],
         think=False,
         stream=True
