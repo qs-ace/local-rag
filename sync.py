@@ -1,14 +1,14 @@
-from store import block_store, delete, get_collection
+from vector_database import VectorDatabase
 import json
 from os import path as osp
-import  hashlib
+import hashlib
 from chunker import md_split
 from vault_path import find_md_rel_path, get_root_path
 
 STATE_FILE = "./db/index.json"
 COLLECTION_NAME = "md_bge_m3"
 
-collection = get_collection(COLLECTION_NAME)
+vd = VectorDatabase(COLLECTION_NAME)
 
 def load_state():
     if osp.exists(STATE_FILE):
@@ -38,16 +38,17 @@ def sync_documents(root):
         new_hash = file_hash(md_path)
 
         if old_hash is None or old_hash != new_hash:
-            delete(collection, rel_path)
+            vd.delete(rel_path)
             with open(md_path, "r", encoding="utf-8") as f:
                 blocks = md_split(f.read())
-                block_store(collection, blocks, rel_path) 
+                vd.store(blocks, rel_path) 
             state[key] = new_hash
 
     deleted = set(state.keys()) - current_files
 
-    for file in deleted:
-        delete(collection, file)
+    for key in deleted:
+        vd.delete(key)
+        del state[key]
         
     save_state(state)
 
@@ -58,8 +59,9 @@ if __name__ == "__main__":
     ROOT_PATH = get_root_path()
     COLLECTION_NAME = "md_bge_m3_text"
 
-    collection = get_collection(COLLECTION_NAME)
-    
+    vd = VectorDatabase(COLLECTION_NAME)
+
+
 
 
     
