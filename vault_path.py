@@ -1,5 +1,7 @@
 import os
+
 import config
+
 
 def find_md_rel_path(root_path):
     for root, dir, files in os.walk(root_path): # os.walk 遍历目录下的结构

@@ -1,10 +1,12 @@
-from vector_database import VectorDatabase
+import hashlib
 import json
 from os import path as osp
-import hashlib
+
+import config
 from chunker import md_split
 from vault_path import find_md_rel_path
-import config
+from vector_database import VectorDatabase
+
 
 def load_state(state_path):
     if osp.exists(state_path) and osp.getsize(state_path) != 0:

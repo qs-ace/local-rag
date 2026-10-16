@@ -1,5 +1,7 @@
 import ollama
+
 import config
+
 
 def embed(texts):
 

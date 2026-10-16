@@ -1,6 +1,7 @@
-from vector_database import VectorDatabase as VD
-from llm import chat_stream
 import config
+from llm import chat_stream
+from vector_database import VectorDatabase as VD
+
 
 def search(vd:VD, text:str):
     return [r for r in vd.query(text) if r["similarity"] > config.MIN_SIMILARITY]

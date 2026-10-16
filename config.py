@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -26,7 +27,6 @@ TEST_COLLECTION = "md_bge_m3_test"
 
 # ---------- 切块 ----------
 CHUNK_SIZE    = 500
-CHUNK_OVERLAP = 100          # 还没实现，先占个位
 
 # ---------- 检索 ----------
 TOP_K = 5

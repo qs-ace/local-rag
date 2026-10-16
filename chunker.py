@@ -1,4 +1,5 @@
 import re
+
 import config
 
 image_pattern = re.compile(r'!\[\[[^\]]*\]\]')
@@ -85,6 +86,7 @@ def md_split(md_text:str, max_len:int=config.CHUNK_SIZE):
 
 if __name__ == '__main__': 
     from os import path as osp
+
     from vault_path import find_md_rel_path
 
     root_path = config.TEST_DATA_ROOT

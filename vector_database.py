@@ -1,6 +1,7 @@
 import chromadb
-from llm import embed
+
 import config
+from llm import embed
 
 client = chromadb.PersistentClient(config.DB_DIR)
 
@@ -54,9 +55,10 @@ class VectorDatabase:
         self.collection.delete(where={"source": rel_path})
 
 if __name__ == "__main__":
-    from vault_path import find_md_rel_path
-    from chunker import md_split
     from os.path import join
+
+    from chunker import md_split
+    from vault_path import find_md_rel_path
 
     root_path = config.TEST_DATA_ROOT
     rel_paths = find_md_rel_path(root_path)
