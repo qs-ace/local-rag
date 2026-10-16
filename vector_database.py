@@ -34,16 +34,19 @@ class VectorDatabase:
             metadatas=metadatas,
         )
 
-    def query(self, md_text):
-        recall = self.collection.query(query_embeddings=embed(md_text)) # query 返回的结果和 add 时增加的格式相同
+    def query(self, text, n_results=config.TOP_K):
+        recall = self.collection.query(
+            query_embeddings=embed(text),
+            n_results=n_results
+        ) # query 返回的结果和 add 时增加的格式相同
         result = []
         for ids, documents, metadatas, distances in zip(recall["ids"], recall["documents"], recall["metadatas"], recall["distances"]):
             for id, document, metadata,distance in zip(ids, documents, metadatas, distances):
-                print(f"{id}\n{document}\n{metadata}\n{distance}")
                 result.append({
                     "content": document,
                     "header": metadata['header'],
-                    "source": metadata['source']
+                    "source": metadata['source'],
+                    "similarity": 1 - distance,
                 })
         return result
                 

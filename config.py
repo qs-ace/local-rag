@@ -30,3 +30,4 @@ CHUNK_OVERLAP = 100          # 还没实现，先占个位
 
 # ---------- 检索 ----------
 TOP_K = 5
+MIN_SIMILARITY = 0.58
