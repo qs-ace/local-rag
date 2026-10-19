@@ -1,3 +1,5 @@
+import os
+
 import chromadb
 
 import config
@@ -54,28 +56,9 @@ class VectorDatabase:
     def delete(self, rel_path):
         self.collection.delete(where={"source": rel_path})
 
-if __name__ == "__main__":
-    from os.path import join
-
-    from chunker import md_split
-    from vault_path import find_md_rel_path
-
-    root_path = config.TEST_DATA_ROOT
-    rel_paths = find_md_rel_path(root_path)
-    vd = VectorDatabase(config.TEST_COLLECTION)
-
-    for rel_path in rel_paths:
-        print(rel_path)
-        path = join(root_path, rel_path)
-        print(path)
-        with open(path, 'r', encoding='utf-8') as f:
-            md_text = f.read()
-            blocks = md_split(md_text)
-            vd.store(blocks, rel_path)
-
-    result = vd.query("计算机网络层次结构")
-    print(result)
-
-
-
-
+def reset_collection(name):
+    if name in [c.name for c in client.list_collections()]:
+        client.delete_collection(name)
+    state = config.state_path(name)
+    if os.path.exists(state):
+        os.remove(state)

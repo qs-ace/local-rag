@@ -87,20 +87,3 @@ def md_split(md_text:str, max_len:int=config.CHUNK_SIZE):
 
     return final_blocks
 
-
-if __name__ == '__main__': 
-    from os import path as osp
-
-    from vault_path import find_md_rel_path
-
-    root_path = config.TEST_DATA_ROOT
-    rel_paths = find_md_rel_path(root_path)
-
-    for rel_path in rel_paths:
-        print(rel_path)
-        path = osp.join(root_path, rel_path)
-        print(path)
-        with open(path, 'r', encoding='utf-8') as f:
-            md_text = f.read()
-            blocks = md_split(md_text)
-            print(blocks[:10])

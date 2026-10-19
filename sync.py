@@ -5,7 +5,6 @@ from os import path as osp
 import config
 from chunker import md_split
 from vault_path import find_md_rel_path
-from vector_database import VectorDatabase
 
 
 def load_state(state_path):
@@ -24,6 +23,7 @@ def file_hash(path):
     return digest.hexdigest()
 
 def sync_documents(root_path, vd):
+    n_create = n_update = 0
     
     state_path = config.state_path(vd.name)
 
@@ -42,25 +42,25 @@ def sync_documents(root_path, vd):
             vd.delete(rel_path)
             with open(md_path, "r", encoding="utf-8") as f:
                 blocks = md_split(f.read())
-                vd.store(blocks, rel_path) 
+            vd.store(blocks, rel_path)
             state[key] = new_hash
+            if old_hash is None:
+                n_create += 1
+            else:
+                n_update += 1
 
     deleted = set(state.keys()) - current_files
+    n_delete = len(deleted)
 
     for key in deleted:
         vd.delete(key)
         del state[key]
-        
+    
+    n_else = len(current_files) - n_update - n_create
+            
     save_state(state_path, state)
-
-
-
-
-if __name__ == "__main__":
-    root_path = config.TEST_DATA_ROOT
-    vd = VectorDatabase(config.TEST_COLLECTION)
-    sync_documents(root_path, vd)
-
+    
+    return f"新增文件 {n_create} 个，更新 {n_update} 个，跳过 {n_else} 个，删除 {n_delete} 个"
 
 
     
