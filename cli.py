@@ -7,7 +7,8 @@ from vector_database import VectorDatabase as VD
 
 def show_hits(hits):
     for i, h in enumerate(hits, start=1):
-        print(f"[{i}] 相似度 {h['similarity']:.3f} {h['source']} > {h['header']}")
+        print(f"[{i}] 相似度 {h['similarity']:.3f}")
+        print(h["source"])
         print(h["content"])
         print()
 
@@ -27,7 +28,7 @@ def main():
     hits = query.search(vd, args.question)
 
     if not hits:
-        print(f"资料中没有找到相关内容（最高相似度 {vd.query(args.question)[0]['similarity']:.3f}")
+        print(f"资料中没有找到相关内容（最高相似度 {vd.query(args.question)[0]['similarity']:.3f}）")
         return
 
     if args.no_llm:

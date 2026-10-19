@@ -81,6 +81,10 @@ def md_split(md_text:str, max_len:int=config.CHUNK_SIZE):
                     'header': header,
                 })
 
+    for b in final_blocks:
+        if b["header"]:
+            b["content"] = b["header"] + "\n" + b["content"]
+
     return final_blocks
 
 

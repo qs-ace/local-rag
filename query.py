@@ -10,7 +10,7 @@ def build_prompt(hits, question):
     information = ""
     
     for i, hit in enumerate(hits):
-        information += f'[{i+1}] 来源：{hit["source"]} > {hit["header"]}\n{hit["content"]}\n'
+        information += f'[{i+1}] 来源：{hit["source"]}\n{hit["content"]}\n'
     
     return f"""
 仅依据以下提供的资料回答问题。
@@ -36,7 +36,7 @@ if __name__ == "__main__":
     if not hits:
         print("资料中没有找到相关内容")
     else:
-        prompt = build_prompt(hits, text) 
+        prompt = build_prompt(hits, text)
         
         for chunk in answer(prompt):
             print(chunk, end="", flush=True)
