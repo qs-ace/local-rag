@@ -1,11 +1,28 @@
+# ---------- Python ----------
 .venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
 
+# ---------- 构建产物 ----------
+dist/
+build/
+*.egg-info/
+
+# ---------- 本地配置与密钥 ----------
 .env
 
-.vscode
-
+# ---------- 本地数据 ----------
+# 个人笔记与向量库都只留在本地，不提交
 data/
-
-__pycache__/
-
 db/
+
+# ---------- 编辑器 ----------
+.vscode/
+.idea/
+
+# ---------- 系统 ----------
+.DS_Store
+Thumbs.db
+*.log

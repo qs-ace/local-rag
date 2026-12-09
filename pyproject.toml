@@ -1,7 +1,10 @@
 [project]
-name = "localrag"
+name = "local-rag"
 version = "0.1.0"
-requires-python = ">=3.13"
+description = "全离线的本地 Markdown RAG 问答工具：Ollama + bge-m3 嵌入 + qwen3.5 生成 + Chroma 向量库"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
 dependencies = [
     "chromadb>=1.5.9",
     "ollama>=0.6.3",

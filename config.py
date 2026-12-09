@@ -15,7 +15,7 @@ def state_path(collection):
 
 #  数据源：实际目录写在 .env 
 DATA_ROOT      = os.getenv("RAG_DATA_DIR")
-TEST_DATA_ROOT = PROJECT_ROOT / "data"      # 调试用的小样本
+TEST_DATA_ROOT = PROJECT_ROOT / "samples"   # 仓库自带的示例文档，-t 模式用
 
 # ---------- 模型 ----------
 EMBED_MODEL = "bge-m3:latest"
